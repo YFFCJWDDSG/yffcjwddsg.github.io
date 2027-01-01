@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+*.log
+.verify.js
+
+# 本地私有配置 / 凭据，一律不入库、不随静态站点发布
+*.local.json
+*.local.js
+cloud-config.local.js
+private/

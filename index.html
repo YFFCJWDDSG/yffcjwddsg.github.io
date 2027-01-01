@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>墨屿 · 小说创作台</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="topbar">
+    <button class="back-btn hidden" id="btnShelf">← 书架</button>
+    <div class="seal">墨</div>
+    <div class="book-meta">
+      <h1 id="bookTitle">我的故事</h1>
+      <span id="bookGenre"></span>
+    </div>
+    <div class="top-actions">
+      <span class="save-state hidden" id="saveState"></span>
+      <button class="icon-btn" id="btnTheme" title="切换主题" aria-label="切换主题">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+      </button>
+      <button class="icon-btn hidden" id="btnExport" title="导出" aria-label="导出">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 书架 -->
+  <div class="shelf-view" id="shelfView">
+    <div class="shelf-head">
+      <h2>我的故事</h2>
+    </div>
+    <div class="shelf-grid" id="shelfGrid"></div>
+  </div>
+
+  <nav class="mobile-tabs hidden" id="mobileTabs">
+    <button class="mt-btn active" data-mview="canvas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>故事卡片</span>
+    </button>
+    <button class="mt-btn" data-mview="chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2 1.2-3.6A7.5 7.5 0 1 1 20 11.5Z"/></svg>
+      <span>创作对话</span>
+    </button>
+  </nav>
+
+  <div class="body-grid hidden" id="studioView">
+    <!-- 左：对话 -->
+    <aside class="chat-panel">
+      <div class="panel-head"><span>创作对话</span><span class="live-dot" title="自动保存"></span></div>
+      <div class="chat-stream" id="chatStream"></div>
+      <div class="quick-chips" id="quickChips">
+        <button class="chip" data-fill="把第一章写出来">写第一章</button>
+        <button class="chip" data-fill="续写这一章">续写</button>
+        <button class="chip" data-fill="把第三章改得更有悬疑感">改文风</button>
+      </div>
+      <div class="composer">
+        <textarea id="chatInput" rows="2" placeholder="直接说想怎么写，比如「把第一章写得冷一点」…"></textarea>
+        <button class="send-btn" id="btnSend" aria-label="发送">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 右：卡片画布 -->
+    <main class="canvas-wrap">
+      <div class="canvas" id="canvas">
+
+        <section class="sec" id="sec-overview">
+          <h2>故事</h2>
+          <div class="logline dfield" id="loglineText" data-scope="root" data-path="logline"></div>
+          <div class="bg-card">
+            <div class="bg-facts">
+              <span><i>时代</i><b class="dfield" data-scope="root" data-path="background.era"></b></span>
+              <span><i>舞台</i><b class="dfield" data-scope="root" data-path="background.place"></b></span>
+              <span><i>气质</i><b class="dfield" data-scope="root" data-path="background.mood"></b></span>
+            </div>
+            <p class="bg-summary dfield" data-scope="root" data-path="background.summary"></p>
+            <div class="rules-head"><span>世界规则</span><button class="rule-add" id="btnAddRule">＋ 添加一条</button></div>
+            <ol class="rule-list" id="ruleList"></ol>
+          </div>
+        </section>
+
+        <section class="sec" id="sec-characters">
+          <div class="sec-head">
+            <h2>人物 <em id="navCountC"></em></h2>
+            <div class="view-switch">
+              <button class="vs-btn active" data-view="cards">卡片</button>
+              <button class="vs-btn" data-view="graph">关系</button>
+            </div>
+          </div>
+          <div id="charCards" class="char-grid"></div>
+          <div id="charGraph" class="graph-box hidden"></div>
+        </section>
+
+        <section class="sec" id="sec-world">
+          <h2>世界</h2>
+          <div class="world-cols">
+            <div class="world-col"><div class="world-col-head">地点</div><div id="locList" class="mini-list"></div></div>
+            <div class="world-col"><div class="world-col-head">势力</div><div id="facList" class="mini-list"></div></div>
+            <div class="world-col"><div class="world-col-head">物件</div><div id="itemList" class="mini-list"></div></div>
+          </div>
+        </section>
+
+        <section class="sec" id="sec-fragments">
+          <h2>灵感</h2>
+          <div class="fragment-grid" id="fragmentGrid"></div>
+        </section>
+
+        <section class="sec" id="sec-chapters">
+          <h2>主线 <em id="navCountCh"></em></h2>
+          <div class="timeline" id="timeline"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 小传抽屉 -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="详情">
+  <div class="drawer-grabber"></div>
+  <div class="drawer-top">
+    <div class="drawer-kind" id="drawerKind">人物</div>
+    <div class="drawer-actions">
+      <button class="text-btn danger" id="btnDelete">删除</button>
+      <button class="icon-btn small" id="btnDrawerClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="cloud-config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
